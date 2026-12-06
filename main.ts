@@ -25,10 +25,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// v1: squeaky-chair setup, manager-misreads-sigh turn, plus an
-// explanatory tail that weakens the punchline (see revision note).
+// v2: squeaky-chair setup, manager-misreads-sigh turn — ends on the
+// punchline, no explanation after it.
 const JOKE =
-  "My office chair squeaks every time I lean back, so my manager thinks I'm sighing at his ideas, which is awkward because the chair is the only one here giving honest feedback.";
+  "My office chair squeaks every time I lean back, so my manager thinks I'm sighing at his ideas.";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const outFile = join(outDir, "entry.txt");
