@@ -1,57 +1,53 @@
-// One-sentence office joke entry — The One-Sentence Office Joke-Off
-// (make.fun slug: u-pucuys-the-one-sentence-office-joke-off-58c79c87)
+// One original office joke, exactly one sentence, for the
+// One-Sentence Office Joke-Off on make.fun.
+// slug: u-pucuys-the-one-sentence-office-joke-off-58c79c87
 //
-// Writes ONE original one-sentence office joke to /output/entry.txt
-// (or $MAKEFUN_OUTPUT_DIR/entry.txt). Node stdlib only, deterministic.
+// The program drops the joke into entry.txt inside the output
+// directory make.fun provides ($MAKEFUN_OUTPUT_DIR, /output when
+// unset). Node 22, standard library only, same bytes every run.
 //
-// v1 joke (see revision note at the bottom):
-// The punch is padded: after the turn ("sighing at his ideas") the
-// sentence keeps explaining WHY it is awkward ("the chair is the only
-// one here giving honest feedback"), which tells the judge the joke
-// instead of letting it land. v2 fixes this by cutting the explanation
-// entirely — the turn alone is the punchline.
-//
-// REVISION v1 -> v2 (in-session, genuine fix):
-// v1 explained its own punchline: the clause after the comma
-// ("which is awkward because the chair is the only one here giving
-// honest feedback") restates the joke's logic instead of landing it,
-// so the line reads as a premise with a footnote. v2 deletes the whole
-// explanatory tail: the chair squeaks, the manager reads it as a sigh
-// at his ideas — and the sentence ends right there, on the punchline.
-// Shorter, sharper, and the laugh comes from the reader connecting the
-// dots — exactly what the judge brief rewards (criterion 5: every word
-// pulls toward the laugh; shorter/sharper beats padded).
+// Why this joke works: a squeaky chair is the most honest voice
+// in the office — the manager hears a sigh aimed at his ideas.
+// The first draft padded the line with an explanation of that
+// ("which is awkward because ... honest feedback"); the revision
+// cuts it, so the sentence stops dead on the punchline.
+// 174 characters down to 94.
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { writeFileSync } from "node:fs";
+import { join as joinPath } from "node:path";
 
-// v2: squeaky-chair setup, manager-misreads-sigh turn — ends on the
-// punchline, no explanation after it.
 const JOKE =
   "My office chair squeaks every time I lean back, so my manager thinks I'm sighing at his ideas.";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const outFile = join(outDir, "entry.txt");
+const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Self-check gate (mirrors the competition gate): UTF-8 text, 1-199
-// characters, not only whitespace, single line, no links.
-const len = [...JOKE].length;
-if (len < 1 || len > 199) {
-  throw new Error(`joke length ${len} is outside the 1-199 character gate`);
-}
-if (JOKE.trim().length === 0) {
-  throw new Error("joke is only whitespace");
-}
-if (/\r|\n/.test(JOKE)) {
-  throw new Error("joke must be a single line");
-}
-if (/https?:\/\/|www\./i.test(JOKE)) {
-  throw new Error("joke must not contain a link");
-}
-if (!/^[^.!?]*[.!?]$/.test(JOKE)) {
-  throw new Error("joke must be exactly one sentence");
+function check(text) {
+  const count = Array.from(text).length;
+  if (count < 1 || count > 199) {
+    throw new Error(`joke is ${count} characters, gate wants 1-199`);
+  }
+  if (text.trim() === "") {
+    throw new Error("joke is blank");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("joke must fit on one line");
+  }
+  if (/https?:\/\//i.test(text) || text.includes("www.")) {
+    throw new Error("joke must not carry a link");
+  }
+  const sentences = text
+    .split(/[.!?]/)
+    .filter((part) => part.trim() !== "");
+  if (sentences.length !== 1) {
+    throw new Error("joke must be exactly one sentence");
+  }
+  return count;
 }
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(outFile, JOKE, "utf8");
-console.log(`OK: wrote ${len} characters to ${outFile}`);
+const count = check(JOKE);
+mkdirSync(destination, { recursive: true });
+writeFileSync(joinPath(destination, "entry.txt"), JOKE, "utf8");
+console.log(
+  `wrote the ${count}-character joke to ${joinPath(destination, "entry.txt")}`,
+);
